@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gate2Block — VIT-AP Campus Delivery</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <!-- Razorpay Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       AUTH WRAPPER
+  ═══════════════════════════════════════════ -->
+  <div id="auth-wrapper">
+
+    <!-- ─── LOGIN PAGE ─── -->
+    <div id="login-page" class="auth-page active">
+      <div class="auth-bg-blob"></div>
+      <div class="auth-card">
+        <div class="auth-logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Gate<span class="accent">2</span>Block</span>
+        </div>
+        <p class="auth-tagline">VIT-AP CAMPUS DELIVERY NETWORK</p>
+
+        <div class="form-group">
+          <label for="login-email">VIT Email</label>
+          <input type="email" id="login-email" placeholder="yourname@vitapstudent.ac.in" autocomplete="off" />
+          <span class="field-error" id="login-email-error"></span>
+        </div>
+
+        <button class="btn btn-outline" id="send-otp-btn">Send OTP</button>
+
+        <div class="form-group otp-group hidden" id="otp-section">
+          <label for="login-otp">Enter OTP</label>
+          <input type="text" id="login-otp" placeholder="6-digit code" maxlength="6" />
+          <span class="otp-hint" id="otp-hint"></span>
+          <span class="field-error" id="login-otp-error"></span>
+        </div>
+
+        <button class="btn btn-primary" id="login-btn">Login</button>
+        <p class="auth-switch">New here? <a href="#" id="go-signup">Create Account</a></p>
+      </div>
+    </div>
+
+    <!-- ─── SIGNUP PAGE ─── -->
+    <div id="signup-page" class="auth-page">
+      <div class="auth-bg-blob"></div>
+      <div class="auth-card">
+        <div class="auth-logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Gate<span class="accent">2</span>Block</span>
+        </div>
+        <p class="auth-tagline">Join the delivery network.</p>
+
+        <div class="form-group">
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" placeholder="Your name" />
+          <span class="field-error" id="signup-name-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="signup-mobile">Mobile Number</label>
+          <input type="tel" id="signup-mobile" placeholder="10-digit number" maxlength="10" />
+          <span class="field-error" id="signup-mobile-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="signup-email">VIT Email</label>
+          <input type="email" id="signup-email" placeholder="yourname@vitapstudent.ac.in" />
+          <span class="field-error" id="signup-email-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="signup-block">Your Block Number</label>
+          <select id="signup-block">
+            <option value="">Select your block</option>
+            <option>MH-1</option>
+            <option>MH-2</option>
+            <option>MH-3</option>
+            <option>MH-4</option>
+            <option>MH-5</option>
+            <option>MH-6</option>
+            <option>LH-1</option>
+            <option>LH-2</option>
+            <option>LH-3</option>
+            <option>LH-4</option>
+          </select>
+          <span class="field-error" id="signup-block-error"></span>
+        </div>
+
+        <button class="btn btn-outline" id="signup-send-otp-btn">Send OTP</button>
+
+        <div class="form-group otp-group hidden" id="signup-otp-section">
+          <label for="signup-otp">Enter OTP</label>
+          <input type="text" id="signup-otp" placeholder="6-digit code" maxlength="6" />
+          <span class="otp-hint" id="signup-otp-hint"></span>
+          <span class="field-error" id="signup-otp-error"></span>
+        </div>
+
+        <button class="btn btn-primary" id="signup-btn">Create Account</button>
+        <p class="auth-switch">Already have an account? <a href="#" id="go-login">Sign In</a></p>
+      </div>
+    </div>
+
+  </div><!-- /auth-wrapper -->
+
+
+  <!-- ═══════════════════════════════════════════
+       MAIN APP
+  ═══════════════════════════════════════════ -->
+  <div id="app-wrapper" class="hidden">
+
+    <!-- ─── TOP NAVBAR ─── -->
+    <nav class="navbar">
+      <div class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">Gate<span class="accent">2</span>Block</span>
+      </div>
+      <div class="nav-right">
+        <button class="theme-toggle" id="theme-toggle" title="Toggle theme">🌙</button>
+        <div class="nav-wallet" id="nav-wallet">
+          <span class="wallet-icon">💰</span>
+          <span id="wallet-balance">₹0</span>
+        </div>
+        <button class="nav-profile-btn" id="nav-profile-btn">
+          <span id="nav-avatar">U</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ─── BOTTOM TAB BAR ─── -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="request">
+        <span class="tab-icon">🛵</span>
+        <span class="tab-label">Request</span>
+      </button>
+      <button class="tab-btn" data-tab="available">
+        <span class="tab-icon">📋</span>
+        <span class="tab-label">Available</span>
+      </button>
+      <button class="tab-btn" data-tab="active">
+        <span class="tab-icon">🔥</span>
+        <span class="tab-label">Active</span>
+      </button>
+      <button class="tab-btn" data-tab="myorders">
+        <span class="tab-icon">📦</span>
+        <span class="tab-label">My Orders</span>
+      </button>
+      <button class="tab-btn" data-tab="payments">
+        <span class="tab-icon">💳</span>
+        <span class="tab-label">Payments</span>
+      </button>
+      <button class="tab-btn" data-tab="help">
+        <span class="tab-icon">🆘</span>
+        <span class="tab-label">Help</span>
+      </button>
+    </nav>
+
+    <!-- ─── MAIN CONTENT ─── -->
+    <!-- ── NOTIFICATION PROMPT BANNER ── -->
+    <div id="notif-prompt-banner" class="notif-prompt-banner hidden">
+      <div class="npb-left">
+        <span class="npb-icon">🔔</span>
+        <div class="npb-text">
+          <span class="npb-title">Enable Notifications</span>
+          <span class="npb-sub">Get alerts for delivery requests even when site is closed.</span>
+        </div>
+      </div>
+      <div class="npb-right">
+        <button class="npb-allow-btn" id="npb-allow-btn">Allow</button>
+        <button class="npb-dismiss-btn" id="npb-dismiss-btn">✕</button>
+      </div>
+    </div>
+
+    <main class="main-content">
+
+      <!-- ── TAB: REQUEST DELIVERY ── -->
+      <section class="tab-section active" id="tab-request">
+        <div class="section-header">
+          <h2>Request Delivery</h2>
+          <p>Get food delivered from main or food street to your block — pay just ₹3 platform fee online</p>
+        </div>
+        <div class="form-card">
+          <div class="form-group">
+            <label for="req-block">Delivery Block</label>
+            <select id="req-block">
+              <option value="">Select your block</option>
+              <option>MH-1</option>
+              <option>MH-2</option>
+              <option>MH-3</option>
+              <option>MH-4</option>
+              <option>MH-5</option>
+              <option>MH-6</option>
+              <option>LH-1</option>
+              <option>LH-2</option>
+              <option>LH-3</option>
+              <option>LH-4</option>
+              <option>AB-1</option>
+              <option>AB-2</option>
+              <option>CENTRAL BLOCK</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="req-restaurant">Restaurant Name</label>
+            <input type="text" id="req-restaurant" placeholder="e.g. Subway, Dominos..." />
+          </div>
+          <div class="form-group">
+            <label for="req-food">Food Details</label>
+            <textarea id="req-food" rows="3" placeholder="Describe your order in detail..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="req-arrival-time">Food Arrival Time</label>
+            <input type="text" id="req-arrival-time" placeholder="e.g. between 7:30 to 8:30" />
+          </div>
+          <div class="payment-banner hidden" id="payment-banner">
+            <div class="payment-info">
+              <span>Platform fee</span>
+              <span class="payment-amount">₹3</span>
+            </div>
+            <button class="btn btn-pay" id="pay-btn">
+              <span>💳</span> Pay & Place Order
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB: AVAILABLE REQUESTS ── -->
+      <section class="tab-section" id="tab-available">
+        <div class="section-header">
+          <h2>Accept Requests</h2>
+          <p>Pick up food at main gate or food street and collect ₹10 directly from the requester</p>
+        </div>
+        <div class="cards-grid" id="available-requests-list">
+          <div class="empty-state">
+            <span class="empty-icon">🛵</span>
+            <p>No delivery requests right now</p>
+            <small>Check back soon!</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB: ACTIVE ACCEPTED ── -->
+      <section class="tab-section" id="tab-active">
+        <div class="section-header">
+          <h2>Active Deliveries</h2>
+          <p>Requests you've accepted — mark delivered when done</p>
+        </div>
+        <div class="cards-grid" id="active-requests-list">
+          <div class="empty-state">
+            <span class="empty-icon">🔥</span>
+            <p>No active deliveries</p>
+            <small>Accept a request to get started!</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB: MY ORDERS ── -->
+      <section class="tab-section" id="tab-myorders">
+        <div class="section-header">
+          <h2>My Requests</h2>
+          <p>Track your delivery orders</p>
+        </div>
+        <div class="cards-grid" id="my-orders-list">
+          <div class="empty-state">
+            <span class="empty-icon">📦</span>
+            <p>You haven't placed any orders yet</p>
+            <small>Go to Request tab to order food!</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB: HELP & SUPPORT ── -->
+      <section class="tab-section" id="tab-help">
+        <div class="section-header">
+          <h2>Help &amp; Support</h2>
+          <p>We're here to help you</p>
+        </div>
+        <div class="form-card help-card">
+          <div class="help-icon-row">🎧</div>
+          <h3 class="help-title">Need Assistance?</h3>
+          <p class="help-subtitle">Contact us for any issues with your delivery, payments, or account.</p>
+
+          <!-- Payment model explanation -->
+          <div class="help-payment-model">
+            <div class="help-payment-model-title">💡 How Payments Work</div>
+            <div class="help-payment-row">
+              <span class="help-payment-icon">💳</span>
+              <div>
+                <strong>₹3 Online</strong>
+                <span class="help-payment-desc">Platform fee — paid via Razorpay when placing your request.</span>
+              </div>
+            </div>
+            <div class="help-payment-row">
+              <span class="help-payment-icon">💵</span>
+              <div>
+                <strong>₹10 Offline</strong>
+                <span class="help-payment-desc">Delivery fee — paid directly to the delivery person in cash after
+                  receiving your food.</span>
+              </div>
+            </div>
+            <div class="help-payment-disclaimer">
+              ⚠️ Gate2Block is <strong>not responsible</strong> for disputes related to the ₹10 offline payment. Please
+              ensure you pay the deliverer promptly.
+            </div>
+          </div>
+
+          <div class="help-contact-box">
+            <div class="help-contact-label">Support Email</div>
+            <a href="/cdn-cgi/l/email-protection#016660756433636d6e626a41666c60686d2f626e6c" class="help-phone">✉️ <span
+                class="__cf_email__"
+                data-cfemail="294e485d4c1b4b45464a42694e44484045074a4644">[gate2block@gmail.com]</span></a>
+            <div class="help-contact-hint">We'll respond within 24 hours</div>
+          </div>
+          <div class="help-faq">
+            <div class="faq-item">
+              <div class="faq-q">💸 How does the deliverer get paid?</div>
+              <div class="faq-a">The deliverer collects ₹10 directly from you in cash after delivering your food.
+                Gate2Block only charges ₹3 as a platform fee online.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">🔁 What if my delivery is rejected?</div>
+              <div class="faq-a">Your request goes back to the available list automatically for another student to
+                accept.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">💳 ₹3 deducted but no request created?</div>
+              <div class="faq-a">Contact support with your transaction details. We'll resolve it within 24
+                hours.</div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">⚠️ Deliverer refused to deliver after accepting?</div>
+              <div class="faq-a">They can reject the request — it will return to the available list. Contact support if
+                you face repeated issues.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TAB: PAYMENTS ── -->
+      <section class="tab-section" id="tab-payments">
+        <div class="section-header">
+          <h2>Transaction History</h2>
+          <p>Your payment activity</p>
+        </div>
+        <div class="payments-summary" id="payments-summary">
+          <div class="summary-card earned">
+            <span class="summary-label">Total Earned</span>
+            <span class="summary-amount" id="total-earned">₹0</span>
+          </div>
+          <div class="summary-card spent">
+            <span class="summary-label">Total Spent</span>
+            <span class="summary-amount" id="total-spent">₹0</span>
+          </div>
+        </div>
+        <div class="transactions-list" id="transactions-list">
+          <div class="empty-state">
+            <span class="empty-icon">💳</span>
+            <p>No transactions yet</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /app-wrapper -->
+
+
+  <!-- ═══════════════════════════════════════════
+       MODALS
+  ═══════════════════════════════════════════ -->
+
+  <!-- Processing Modal -->
+  <div class="modal-overlay hidden" id="processing-modal">
+    <div class="modal modal-sm">
+      <div class="processing-anim">
+        <div class="spinner"></div>
+        <p id="processing-text">Processing…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay hidden" id="success-modal">
+    <div class="modal modal-sm">
+      <div class="success-anim">
+        <div class="checkmark">✓</div>
+        <h3 id="success-title">Done!</h3>
+        <p id="success-msg"></p>
+        <button class="btn btn-primary" id="success-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-overlay hidden" id="profile-modal">
+    <div class="modal modal-profile">
+      <div class="modal-header">
+        <h3>Profile & Settings</h3>
+        <button class="modal-close" id="close-profile-modal">✕</button>
+      </div>
+      <div class="profile-avatar-big" id="profile-avatar-big">U</div>
+      <div class="profile-info">
+        <div class="profile-field">
+          <span class="pf-label">Name</span>
+          <span class="pf-value" id="pf-name">—</span>
+        </div>
+        <div class="profile-field">
+          <span class="pf-label">Phone</span>
+          <span class="pf-value" id="pf-phone">—</span>
+        </div>
+        <div class="profile-field">
+          <span class="pf-label">Email</span>
+          <span class="pf-value" id="pf-email">—</span>
+        </div>
+        <div class="profile-field">
+          <span class="pf-label">Block</span>
+          <span class="pf-value" id="pf-block">—</span>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-requests">0</span>
+          <span class="stat-lbl">Requests Placed</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-earned">₹0</span>
+          <span class="stat-lbl">Total Earned</span>
+        </div>
+      </div>
+      <div class="profile-settings">
+        <div class="setting-row">
+          <span>Theme</span>
+          <button class="toggle-pill" id="profile-theme-toggle">
+            <span id="profile-theme-label">Dark</span>
+          </button>
+        </div>
+        <div class="setting-row" id="notif-setting-row">
+          <span>Notifications</span>
+          <button class="toggle-pill" id="enable-notif-btn">
+            <span id="notif-btn-label">Enable</span>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-danger" id="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog Modal — CHANGE 5 -->
+  <div class="modal-overlay hidden" id="confirm-modal">
+    <div class="modal modal-sm">
+      <div class="success-anim">
+        <div class="checkmark" style="background:rgba(255,92,92,0.15);border-color:#ff5c5c;color:#ff5c5c;">?</div>
+        <h3 id="confirm-modal-title">Are you sure?</h3>
+        <p id="confirm-modal-msg"></p>
+        <div style="display:flex;gap:10px;margin-top:12px;">
+          <button class="btn btn-danger" id="confirm-yes-btn"
+            style="width:auto;padding:10px 28px;margin-top:0;">YES</button>
+          <button class="btn btn-outline" id="confirm-cancel-btn"
+            style="width:auto;padding:10px 28px;margin-top:0;">CANCEL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
